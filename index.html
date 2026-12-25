@@ -618,6 +618,7 @@ m.innerHTML='메일 앱을 열었습니다. <b>전화번호를 적어 보내 주
            +'열리지 않으면 <a href="https://open.kakao.com/o/sn9CeCUi" target="_blank" rel="noopener">카카오톡 오픈채팅</a>'
            +'이나 <a href="tel:18111945">전화 1811-1945</a>를 이용해 주세요.';
 if(typeof gtag==='function') gtag('event','generate_lead',{form_name:'상담신청',site:'worldip'});
+if(typeof naverConv==='function') naverConv('lead');
 window.location.href=href;});})();
 </script>
 <!-- GA4 전환 이벤트 — 2026-11-22 (ES-20261122-002)
@@ -637,6 +638,41 @@ window.location.href=href;});})();
     else if(h.slice(0,4).toLowerCase() === 'tel:'){ gtag('event','tel_click',{link_location:loc}); }
   }, true);
 })();
+</script>
+<!-- 네이버 검색광고 전환추적 — 2026-12-25 설치 (ES-20261225-001)
+     공통키(AccountId) s_1b72c8456eb3 · 공식 가이드 https://navercts.gitbook.io/guide/script_guide
+     wcs.inflow 인자는 1차 도메인 worldip.kr 입니다 — 가이드가 "서브도메인이 아닌 1차 도메인"을
+     요구하므로 worldip.kr 에서도 easy. 를 붙이지 않습니다(쿠키 도메인 설정).
+     지우면 네이버 광고의 전환 집계가 멈춥니다. 개인정보처리방침 5·8항에 이 수집을 고지해 두었습니다. -->
+<script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+<script type="text/javascript">
+if (!wcs_add) var wcs_add={};
+wcs_add["wa"] = "s_1b72c8456eb3";
+if(window.wcs) { wcs.inflow("worldip.kr"); }
+if(typeof wcs_do === 'function') wcs_do();
+</script>
+<script type="text/javascript">
+// 네이버 전환 전송 — GA4 이벤트가 나가는 같은 자리에서 함께 부릅니다.
+//   lead = 상담신청(generate_lead) · custom001 = 카카오(kakao_click) · custom002 = 전화(tel_click)
+// 가이드 샘플은 함수 안에서도 var wcs_add 를 다시 선언하지만, 그러면 전역이 아니라
+// 함수 지역 변수에 wa 가 들어가 wcslog.js 가 읽지 못합니다. 그래서 전역에 직접 넣습니다.
+window.naverConv = function(type){
+  try{
+    if(!window.wcs) return;
+    window.wcs_add = window.wcs_add || {};
+    window.wcs_add["wa"] = "s_1b72c8456eb3";
+    var _conv = {};
+    _conv.type = type;
+    wcs.trans(_conv);
+  }catch(e){}
+};
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if(!a) return;
+  var h = a.getAttribute('href') || '';
+  if(h.indexOf('open.kakao.com') > -1){ window.naverConv('custom001'); }
+  else if(h.slice(0,4).toLowerCase() === 'tel:'){ window.naverConv('custom002'); }
+}, true);
 </script>
 </body>
 </html>
